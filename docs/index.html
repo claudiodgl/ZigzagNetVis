@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ZigzagNetVis &mdash; live demo</title>
+  <meta name="description" content="Backend-free interactive demo of ZigzagNetVis: colored zigzag-persistence barcodes for temporal graph visualization." />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+  <script defer type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">&#9776;</span>
+      <h1>ZigzagNetVis <sup>demo</sup></h1>
+    </div>
+    <div class="topbar-controls">
+      <label class="field">
+        <span>Dataset</span>
+        <select id="dataset-select"></select>
+      </label>
+      <label class="field">
+        <span>Resolution&nbsp;&delta;</span>
+        <select id="resolution-select"></select>
+      </label>
+      <label class="field">
+        <span>Ordering</span>
+        <select id="ordering-select">
+          <option value="bottom" selected>Bottom-based ord.</option>
+          <option value="center" disabled>Center-based ord.</option>
+        </select>
+      </label>
+      <button id="reset-btn" class="btn" title="Remove selection &amp; close diagrams">Reset</button>
+      <button id="help-toggle" class="btn btn-round" title="Help" aria-label="Help">?</button>
+    </div>
+  </header>
+
+  <section class="toolbar">
+    <div class="modes" role="radiogroup" aria-label="Selection mode">
+      <label><input type="radio" id="select_by_label" name="selmode" value="label" checked /> Select by label</label>
+      <label><input type="radio" id="select_by_component" name="selmode" value="component" /> Select by conn. component</label>
+      <label class="flows-toggle"><input type="checkbox" id="see_flows_checkbox" checked /> See flows under interaction</label>
+    </div>
+    <div id="legend" class="legend" aria-label="Category legend"></div>
+  </section>
+
+  <main class="stage">
+    <div id="barcode-pane" class="barcode-pane">
+      <div id="barcode" class="barcode"></div>
+      <div id="barcode-hint" class="hint">Double-click the barcode to open node-link diagrams at that timeslice (t&plusmn;10). Scroll = zoom, right-click = reset.</div>
+    </div>
+    <aside id="nl-pane" class="nl-pane" aria-label="Node-link snapshots">
+      <button id="nl-close" class="nl-close" title="Close diagrams">&times;</button>
+      <div id="nl-empty" class="nl-empty">Double-click the barcode to open<br />node-link diagrams here.</div>
+      <div class="nl-card" data-k="1">
+        <header><span class="nl-name">t(1) =</span><input class="nl-time" type="number" min="0" /><button class="nl-ok">Ok</button></header>
+        <div class="nl-canvas" id="NL1"></div>
+      </div>
+      <div class="nl-card center" data-k="2">
+        <header><span class="nl-name">t(2) =</span><input class="nl-time" type="number" min="0" /><button class="nl-ok">Ok</button></header>
+        <div class="nl-canvas" id="NL2"></div>
+      </div>
+      <div class="nl-card" data-k="3">
+        <header><span class="nl-name">t(3) =</span><input class="nl-time" type="number" min="0" /><button class="nl-ok">Ok</button></header>
+        <div class="nl-canvas" id="NL3"></div>
+      </div>
+    </aside>
+  </main>
+
+  <div id="tooltip" class="tooltip" hidden></div>
+
+  <div id="help-panel" class="help-panel" hidden>
+    <div class="help-card">
+      <button id="help-close" class="btn btn-round help-x" aria-label="Close">&times;</button>
+      <h2>About this demo</h2>
+      <p>
+        A <strong>backend-free</strong> reimplementation of the
+        <a href="https://ieeexplore.ieee.org/document/10844578" target="_blank" rel="noopener">ZigzagNetVis</a>
+        frontend. It runs entirely in your browser on GitHub Pages &mdash; the colored barcodes and the
+        merge/split flows are precomputed into static JSON, and the node-link snapshots are sliced and
+        laid out live.
+      </p>
+      <table class="help-table">
+        <tr><th>Action</th><th>Where</th><th>Result</th></tr>
+        <tr><td>Left-click</td><td>legend / bar / node</td><td>Select all elements with that label (Select by label) or in that connected component (Select by conn. component). <kbd>Ctrl</kbd>+click adds to the selection.</td></tr>
+        <tr><td>Double-click</td><td>colored barcode</td><td>Open node-link diagrams and place markers at the timestamp <span style="font-weight:600">t(2), black</span> and at <span style="color:#c0392b">t(1), t(3) = t&plusmn;10, red</span>.</td></tr>
+        <tr><td>Drag</td><td>a timestamp marker</td><td>Move to a new timestamp and refresh its node-link diagram (or type a value + Ok).</td></tr>
+        <tr><td>Scroll</td><td>barcode / node-link</td><td>Zoom in/out (drag to pan).</td></tr>
+        <tr><td>Right-click</td><td>barcode / node-link</td><td>Remove selection &amp; reset zoom.</td></tr>
+      </table>
+      <p class="help-cite">
+        Tinarrage, Ponciano, Linhares, Traina &amp; Poco. <em>ZigzagNetVis: Suggesting temporal
+        resolutions for graph visualization using zigzag persistence.</em> IEEE TVCG 31 (2025).
+      </p>
+    </div>
+  </div>
+
+  <div id="loading" class="loading">Loading&hellip;</div>
+</body>
+</html>
